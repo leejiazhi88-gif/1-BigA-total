@@ -3,7 +3,7 @@
   "code": "801750.SI",
   "scope": "SW公布市值/PE与财报汇总分离",
   "project2AsOf": "20261110",
-  "financialAsOf": "20261120",
+  "financialAsOf": "20261127",
   "financialHash": "abc6d429e65dab7037ef2842bbd2ac2e244683762180201b6b0dee3ff0e489c7",
   "sectorFinancialHashes": {
     "801104.SI": "8b68ef4d305f2f04d955c912348fdd75f4fbf401111ca7b2758f5359a2149d7b",
@@ -92,15 +92,6 @@
       "missingQuarterQuotes": []
     },
     {
-      "code": "801103.SI",
-      "name": "IT服务",
-      "dailyCount": 5306,
-      "firstDate": "20050104",
-      "lastDate": "20261110",
-      "quarterQuotes": 87,
-      "missingQuarterQuotes": []
-    },
-    {
       "code": "801101.SI",
       "name": "计算机设备",
       "dailyCount": 3466,
@@ -139,6 +130,15 @@
         "2012Q1",
         "2012Q2"
       ]
+    },
+    {
+      "code": "801103.SI",
+      "name": "IT服务",
+      "dailyCount": 5306,
+      "firstDate": "20050104",
+      "lastDate": "20261110",
+      "quarterQuotes": 87,
+      "missingQuarterQuotes": []
     }
   ]
 }

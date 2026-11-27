@@ -2423,10 +2423,10 @@
     "code": "801170.SI",
     "scope": "SW公布市值/PE与财报汇总分离",
     "project2AsOf": "20261110",
-    "financialAsOf": "20261120",
-    "financialHash": "cb17c62c848d14942df4e15bd470efc06cbc1c4071de5ea9f018c87746b17476",
+    "financialAsOf": "20261127",
+    "financialHash": "9d7e05ceb512b6b06183d2160c5f89771756948635867666b5a3ff189bc4bc03",
     "sectorFinancialHashes": {
-      "801992.SI": "62d2038a8127581e49ecfb5cc5d01b8bc066aa2902444ea16db5415dd810dbb9",
+      "801992.SI": "cffa42add3197a3ed82602fa65b1382e5cd2b86fff0272adaf255d44194a30a8",
       "801179.SI": "ee556bd1a35ee06b60b190d31ea6ee37aeb1b23b9d95f808ca39b76108d95533",
       "801178.SI": "f9c2ba0d0c769017d7e6e61f2f844971051c03dc703266b2ae9726e3a0f8559d",
       "801991.SI": "86b45035889ecedc3e067303e13b8fcc4330deea6431a942381ef5132cccbe69"
