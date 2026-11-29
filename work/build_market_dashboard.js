@@ -384,6 +384,14 @@ chart.setOption({
   series: visibleSeries()
 });
 renderLatestReadings();
+// ECharts uses the same resize cursor for the center drag zone and both handles.
+const overviewRenderer = chart.getZr();
+overviewRenderer.on("mousemove", event => {
+  const target = event.target;
+  if (target?.draggable && target.cursor === "ew-resize" && typeof target.ondragstart === "function") {
+    overviewRenderer.setCursorStyle("grab");
+  }
+});
 chart.on("legendselectchanged", event => {
   document.getElementById("tradingLatestVolume").hidden = event.selected["交易量"] === false;
   document.getElementById("tradingLatestAmount").hidden = event.selected["交易额"] === false;
