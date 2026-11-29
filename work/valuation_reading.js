@@ -22,20 +22,4 @@ function pairedPeReading(rows, sorted, date, fallbackRows) {
   return { date: point?.date, pe: point?.pe,
     percentile: row && sorted.length ? low / sorted.length * 100 : null };
 }
-function peReferenceLines(sorted, market, color, inside = "insideEndTop") {
-  const isPercentile = !market;
-  if (!isPercentile && !sorted.length) return undefined;
-  return {
-    silent: true, symbol: ["none", "none"],
-    label: { position: inside, fontSize: 11, color },
-    lineStyle: { color, type: "dashed", opacity: .75 },
-    data: [20, 80].map(percent => {
-      const value = isPercentile ? percent : sorted[Math.ceil(sorted.length * percent / 100) - 1];
-      const band = percent === 20 ? "历史低位" : "历史高位";
-      return { yAxis: value, name: band, label: {
-        formatter: isPercentile ? percent + "% · " + band : market + " P" + percent + " · " + value.toFixed(2) + "倍"
-      } };
-    })
-  };
-}
-module.exports = { percentileGauge, pairedPeReading, percentileColor, peReferenceLines };
+module.exports = { percentileGauge, pairedPeReading, percentileColor };

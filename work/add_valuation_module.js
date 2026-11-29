@@ -1,7 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const { latestCss, chartShell, latestScript } = require("./chart_latest_readings");
-const { percentileGauge, pairedPeReading, percentileColor, peReferenceLines } = require("./valuation_reading");
+const { percentileGauge, pairedPeReading, percentileColor } = require("./valuation_reading");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUTPUT = process.env.MARKET_BUILD_OUTPUT || (process.argv.includes("--online-only") ? path.join(ROOT, "index.html") : path.join(ROOT, "outputs", "a_share_20y_dashboard.html"));
@@ -173,7 +173,6 @@ const js = `
     ${latestScript}
     const percentileGauge = ${percentileGauge.toString()};
     const percentileColor = ${percentileColor.toString()};
-    const peReferenceLines = ${peReferenceLines.toString()};
     const pairedPeReading = ${pairedPeReading.toString()};
     const valuationExtra = __VALUATION_EXTRA__;
     const fmt = (value, digits = 1) => Number.isFinite(value)
@@ -194,11 +193,11 @@ const js = `
     const metricConfig = {
       pe: {
         title: "PE(TTM)", unit: "倍", subtitle: "上证与深证 PE(TTM)，周频展示",
-        note: "同色虚线为各指数所选时长的日频P20／P80；滑块只缩放视图。高低位是相对历史，不代表绝对高估或低估。"
+        note: "PE越高，市场对未来盈利增长的要求越高。"
       },
       pePercentile: {
         title: "PE历史分位", unit: "%", subtitle: "各时点相对当前所选时间跨度的位置",
-        note: "80%以上为样本历史高位，20%以下为样本历史低位，不代表绝对高估或低估。", fixedRange: true
+        note: "80%以上通常属于样本高位，20%以下通常属于样本低位。", fixedRange: true
       },
       pbPercentile: {
         title: "PB历史分位", unit: "%", subtitle: "指数市净率相对当前所选时间跨度的位置",
@@ -313,10 +312,6 @@ const js = `
           [{ yAxis: 0, itemStyle: { color: "rgba(54,194,255,.05)" } }, { yAxis: 20 }]
         ]
       } : undefined;
-      const firstMarket = selectedMarkets.has("sh") ? "sh" : "sz";
-      const reference = market => activeMetric === "pe"
-        ? peReferenceLines(peSamples[market].sorted, market === "sh" ? "上证" : "深证", COLORS[market], market === "sh" ? "insideStartTop" : "insideEndTop")
-        : activeMetric === "pePercentile" && market === firstMarket ? peReferenceLines([], null, "#8fa5bf") : undefined;
 
       valuationChart.setOption({
         animation: false,
@@ -354,12 +349,12 @@ const js = `
           {
             name: "上证" + cfg.title, type: "line", data: shPoints, showSymbol: false,
             sampling: "lttb", lineStyle: { width: 2, color: COLORS.sh },
-            itemStyle: { color: COLORS.sh }, emphasis: { focus: "series" }, markLine: reference("sh"), markArea: firstMarket === "sh" ? riskArea : undefined
+            itemStyle: { color: COLORS.sh }, emphasis: { focus: "series" }, markArea: riskArea
           },
           {
             name: "深证" + cfg.title, type: "line", data: szPoints, showSymbol: false,
             sampling: "lttb", lineStyle: { width: 2, color: COLORS.sz },
-            itemStyle: { color: COLORS.sz }, emphasis: { focus: "series" }, markLine: reference("sz"), markArea: firstMarket === "sz" ? riskArea : undefined
+            itemStyle: { color: COLORS.sz }, emphasis: { focus: "series" }
           }
         ].filter((_, index) => selectedMarkets.has(index ? "sz" : "sh"))
       }, true);

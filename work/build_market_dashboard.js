@@ -1,6 +1,5 @@
 const fs = require("fs");
 const path = require("path");
-const { peReferenceLines } = require("./valuation_reading");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLISH_OUTPUT = process.argv.includes("--online-only") ? path.join(ROOT, "index.html") : path.join(ROOT, "outputs", "a_share_20y_dashboard.html");
@@ -201,14 +200,13 @@ function htmlTemplate(data, echartsSource) {
     <div class="note" id="trading-scale"><strong>交易规模口径：</strong>沪深A股合计（上证A指 000002.SH + 深证A指 399107.SZ），不含B股、北交所、基金和债券。成交量按手×100÷1亿换算为亿股；成交额按千元×1000÷1亿换算为亿元。每周展示最后交易日的单日值，不是整周累计。两条曲线采用独立纵轴，上方市场勾选不改变两市合计口径。最新 ${data.trading.at(-1).date}：成交量 ${data.trading.at(-1).volume.toFixed(2)} 亿股，成交额 ${data.trading.at(-1).amount.toFixed(2)} 亿元。</div>
   </section>
   <section class="notes">
-    <div class="note"><strong>利润口径：</strong>过去12个月合计利润 = 指数总市值 ÷ PE(TTM) ÷ 1亿，单位为亿元。它表示指数覆盖公司的隐含滚动净利润总额，适合观察整体公司利润规模的长期变化。<br><strong>PE参考线：</strong>P20／P80为各指数在所选时长内的日频历史分位对应的倍数；滑块只缩放视图。高低位仅表示相对历史，不代表绝对高估或低估。</div>
+    <div class="note"><strong>利润口径：</strong>过去12个月合计利润 = 指数总市值 ÷ PE(TTM) ÷ 1亿，单位为亿元。它表示指数覆盖公司的隐含滚动净利润总额，适合观察整体公司利润规模的长期变化。</div>
     <div class="note"><strong>阅读方法：</strong>价格上涨若主要由盈利曲线上升推动，质量更扎实；若价格快速上涨、盈利横盘而PE显著抬升，则主要是估值扩张。虚线标记历史典型顶部窗口，仅用于辅助复盘。</div>
   </section>
 </main>
 <script>${echartsSource}</script>
 <script>
 const DATA = ${dataJson};
-const peReferenceLines = ${peReferenceLines.toString()};
 const COLORS = { sh: "#ff5d73", sz: "#36c2ff", volume: "#5cdbad", amount: "#f6c85f" };
 const fmt = (n, digits = 2) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const axisFmt = (n, digits = 1) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: digits });
@@ -240,26 +238,22 @@ function series(name, rows, field, xAxisIndex, yAxisIndex, color, withMarks = fa
 function visibleSeries() {
   const result = [];
   const marksOnSh = visibleMarkets.sh;
-  const peSeries = (market, name, position) => ({
-    ...series(name + "PE(TTM)", DATA[market], "pe", 2, 2, COLORS[market]),
-    markLine: peReferenceLines(overviewPeSample(market), name, COLORS[market], position)
-  });
   if (visibleMarkets.sh) {
     result.push(series("上证价格", DATA.prices.sh, "close", 0, 0, COLORS.sh, true));
     result.push(series("上证合计利润", DATA.sh, "profit", 1, 1, COLORS.sh));
-    result.push(peSeries("sh", "上证", "insideStartTop"));
+    result.push(series("上证PE(TTM)", DATA.sh, "pe", 2, 2, COLORS.sh));
   }
   if (visibleMarkets.sz) {
     result.push(series("深证价格", DATA.prices.sz, "close", 0, 0, COLORS.sz, !marksOnSh));
     result.push(series("深证合计利润", DATA.sz, "profit", 1, 1, COLORS.sz));
-    result.push(peSeries("sz", "深证", "insideEndTop"));
+    result.push(series("深证PE(TTM)", DATA.sz, "pe", 2, 2, COLORS.sz));
   }
   result.push(series("交易量", DATA.trading, "volume", 3, 3, COLORS.volume));
   result.push(series("交易额", DATA.trading, "amount", 3, 4, COLORS.amount));
   return result;
 }
-function rowsInActiveRange(rows, useZoom = true) {
-  if (useZoom && zoomRange) return rows.filter(row => {
+function rowsInActiveRange(rows) {
+  if (zoomRange) return rows.filter(row => {
     const time = Date.parse(row.date);
     return time >= zoomRange[0] && time <= zoomRange[1];
   });
@@ -269,21 +263,12 @@ function rowsInActiveRange(rows, useZoom = true) {
   start.setUTCFullYear(start.getUTCFullYear() - activeYears);
   return rows.filter(row => row.date >= start.toISOString().slice(0, 10) && row.date <= "${END}");
 }
-function overviewPeSample(market) {
-  return rowsInActiveRange(DATA.dailyPe[market], false).map(row => row.pe).sort((a, b) => a - b);
-}
 function visibleValues(field) {
   if (field === "volume" || field === "amount") return rowsInActiveRange(DATA.trading).map(row => row[field]).filter(Number.isFinite);
   const values = [];
   const source = field === "close" ? DATA.prices : DATA;
   if (visibleMarkets.sh) values.push(...rowsInActiveRange(source.sh).map(row => row[field]));
   if (visibleMarkets.sz) values.push(...rowsInActiveRange(source.sz).map(row => row[field]));
-  if (field === "pe") {
-    for (const market of ["sh", "sz"]) if (visibleMarkets[market]) {
-      const lines = peReferenceLines(overviewPeSample(market), market, COLORS[market]);
-      if (lines) values.push(...lines.data.map(line => line.yAxis));
-    }
-  }
   return values.filter(Number.isFinite);
 }
 function axisBounds(field, paddingRatio = 0.08) {
@@ -392,14 +377,14 @@ chart.setOption({
     ...overviewYAxis()
   ],
   dataZoom: [
-    { type: "slider", xAxisIndex: [0,1,2,3], bottom: 10, height: 24, borderColor: "#263b58",
+    { type: "slider", xAxisIndex: [0,1,2,3], bottom: 10, height: 24, borderColor: "#263b58", brushSelect: false,
       backgroundColor: "#0d1929", fillerColor: "rgba(246,200,95,.18)", handleStyle: { color: "#f6c85f" },
       textStyle: { color: "#8fa5bf" }, start: 0, end: 100 }
   ],
   series: visibleSeries()
 });
 renderLatestReadings();
-// ECharts uses the same resize cursor for the center drag zone and both handles.
+// With brushing off, ECharts makes the entire selected fill its pan target.
 const overviewRenderer = chart.getZr();
 overviewRenderer.on("mousemove", event => {
   const target = event.target;
@@ -481,9 +466,7 @@ async function main() {
   const trading = lastByWeek(inRange(overview.trading));
   const prices = Object.fromEntries(["sh", "sz"].map(market => [market, lastByWeek(inRange(overview.prices?.[market] || overview[market]))]));
   const echartsSource = fs.readFileSync(path.join(ROOT, "work", "echarts.min.js"), "utf8");
-  const dailyPe = Object.fromEntries(["sh", "sz"].map(market => [market, inRange(overview[market])
-    .filter(row => Number.isFinite(row.pe) && row.pe > 0).map(({ date, pe }) => ({ date, pe }))]));
-  const data = { sh, sz, trading, prices, dailyPe, stats: { sh: stats(sh, prices.sh, inRange(overview.sh)), sz: stats(sz, prices.sz, inRange(overview.sz)) } };
+  const data = { sh, sz, trading, prices, stats: { sh: stats(sh, prices.sh, inRange(overview.sh)), sz: stats(sz, prices.sz, inRange(overview.sz)) } };
   fs.mkdirSync(path.dirname(OUTPUT), { recursive: true });
   fs.writeFileSync(OUTPUT, htmlTemplate(data, echartsSource), "utf8");
   require("./add_valuation_module");
