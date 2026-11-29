@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { initPannableChart } = require("./chart_slider");
 
 const SOURCE = path.join(__dirname, "../outputs/national-team-holdings-comparison-20261026.json");
 const HISTORY_SOURCE = path.join(__dirname, "national_team_etf_history.json");
@@ -289,7 +290,7 @@ const html = `
     </div>
 `;
 
-function renderDirectHoldings(data) {
+function renderDirectHoldings(data, initPannableChart) {
   const stockMissing = row => row.stockStatus === "disclosure_gap" ? "原始股东榜覆盖不足，留空而非零持仓" : "该期尚未回溯，不能视为零持仓";
   const $ = id => document.getElementById(id);
   const escape = value => String(value).replace(/[&<>"']/g, char => ({
@@ -328,7 +329,7 @@ function renderDirectHoldings(data) {
   $("ntDirectGap").textContent = "早期2010—2013年部分季度股东榜明显缺页，曲线在这些报告期断开；缺口不代表减仓。 " + (latest.etfAmount === null
     ? latest.date + "：14只样本ETF报告已核验，未披露可识别汇金／证金份额的具名前十持有人表，ETF金额、比例及合计留空，不代表减仓。个股明细的单家公司持股比例未核实，不影响以全A市值为分母的整体比例。"
     : "ETF为固定样本中的已披露金额，不代表全市场ETF持仓。");
-  const chart = echarts.init($("nationalTeamDirectChart"), null, { renderer: "canvas" });
+  const chart = initPannableChart($("nationalTeamDirectChart"));
 
   function renderControls() {
     $("ntDirectSeries").innerHTML = seriesDefs.filter(def => !def.breakdown || breakdown).map(def =>
@@ -385,7 +386,7 @@ function renderDirectHoldings(data) {
       yAxis: { type: "value", ...axes.yAxis, splitNumber: 4,
         axisLabel: { color: "#8fa5bf", formatter: value => mode === "ratio" ? axisFmt(value, value < 1 && value !== 0 ? 2 : 1) + "%" : axisFmt(value, 0) },
         splitLine: { lineStyle: { color: "#233247" } } },
-      dataZoom: [{ type: "slider", xAxisIndex: 0, ...zoom, filterMode: "none", height: 22, bottom: 8,
+      dataZoom: [{ type: "slider", brushSelect: false, xAxisIndex: 0, ...zoom, filterMode: "none", height: 22, bottom: 8,
         borderColor: "#344760", fillerColor: "rgba(54,194,255,.12)", textStyle: { color: "#8fa5bf", fontSize: 10 } }],
       series: visible.map(def => ({ name: def.name, type: "line", connectNulls: false, smooth: false,
         data: snapshots.filter(row => def.key !== "etfAmount" || row.etfReportKind !== "quarterly").map(row => [row.date, valueOf(row, def.key)]), symbol: "circle", symbolSize: 8, showSymbol: true,
@@ -548,7 +549,7 @@ function directHoldingsModule() {
   const data = attachHoldingRatios(attachSocialData(buildDirectData(JSON.parse(fs.readFileSync(SOURCE, "utf8")), JSON.parse(fs.readFileSync(HISTORY_SOURCE, "utf8")), JSON.parse(fs.readFileSync(STOCK_HISTORY_SOURCE, "utf8"))), JSON.parse(fs.readFileSync(SOCIAL_HISTORY_SOURCE, "utf8"))), ratios, JSON.parse(fs.readFileSync(MARKET_CAP_SOURCE, "utf8")));
   const payload = JSON.stringify(data).replace(/</g, "\\u003c");
   return { css, html, checkedAt: data.checkedAt,
-    script: '<script id="national-team-direct-script">(' + renderDirectHoldings.toString() + ')(' + payload + ');</script>' };
+    script: '<script id="national-team-direct-script">(' + renderDirectHoldings.toString() + ')(' + payload + ', ' + initPannableChart.toString() + ');</script>' };
 }
 
 module.exports = { buildDirectData, attachSocialData, directHoldingsModule };

@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { initPannableChart } = require("./chart_slider");
 const { guideCss, explanationScript } = require("./sentiment_explanations");
 const { chartShell, latestScript } = require("./chart_latest_readings");
 
@@ -210,7 +211,8 @@ const script = `
     let chartSeries = [];
     let axisPrecision = { main: 1, value: 1, yoy: 1 };
     let macroChart = false;
-    const chart = echarts.init(document.getElementById("officialSentimentChart"), null, { renderer: "canvas" });
+    const initPannableChart = ${initPannableChart.toString()};
+    const chart = initPannableChart(document.getElementById("officialSentimentChart"));
     bindLatestLegend(chart, "officialLatestReading");
     function axisBounds(points, key = "main") {
       const values = points.map(p => p[1]).filter(Number.isFinite);
@@ -382,7 +384,7 @@ const script = `
           splitLine: { lineStyle: { color: "#17283d" } }
         },
         dataZoom: [
-          { type: "slider", filterMode: "none", bottom: 12, height: 22, start: previousZoom?.start ?? 0, end: previousZoom?.end ?? 100,
+          { type: "slider", brushSelect: false, filterMode: "none", bottom: 12, height: 22, start: previousZoom?.start ?? 0, end: previousZoom?.end ?? 100,
             borderColor: "#263b58", backgroundColor: "#0d1929",
             fillerColor: "rgba(255,93,115,.16)", handleStyle: { color: "#ff5d73" },
             textStyle: { color: "#8fa5bf" } }

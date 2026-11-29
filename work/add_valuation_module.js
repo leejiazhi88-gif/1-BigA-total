@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { initPannableChart } = require("./chart_slider");
 const { latestCss, chartShell, latestScript } = require("./chart_latest_readings");
 const { percentileGauge, pairedPeReading, percentileColor } = require("./valuation_reading");
 
@@ -213,7 +214,8 @@ const js = `
       if (field === "pePercentile") return dailyPeData[market];
       return metricConfig[field].extra ? valuationExtra[market] : valuationData[market];
     }
-    const valuationChart = echarts.init(document.getElementById("valuationChart"), null, { renderer: "canvas" });
+    const initPannableChart = ${initPannableChart.toString()};
+    const valuationChart = initPannableChart(document.getElementById("valuationChart"));
     let activeMetric = "pe";
     let activeYears = 10;
     const selectedMarkets = new Set(["sh", "sz"]);
@@ -341,7 +343,7 @@ const js = `
           splitLine: { lineStyle: { color: "#17283d" } }
         },
         dataZoom: [
-          { type: "slider", bottom: 12, height: 22, start: 0, end: 100, borderColor: "#263b58",
+          { type: "slider", brushSelect: false, bottom: 12, height: 22, start: 0, end: 100, borderColor: "#263b58",
             backgroundColor: "#0d1929", fillerColor: "rgba(246,200,95,.18)",
             handleStyle: { color: "#f6c85f" }, textStyle: { color: "#8fa5bf" } }
         ],

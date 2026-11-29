@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { initPannableChart } = require("./chart_slider");
 
 const ROOT = path.resolve(__dirname, "..");
 const OUTPUT = process.env.MARKET_BUILD_OUTPUT || (process.argv.includes("--online-only") ? path.join(ROOT, "index.html") : path.join(ROOT, "outputs", "a_share_20y_dashboard.html"));
@@ -124,7 +125,8 @@ const script = `
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
     })[char]);
     document.getElementById("nationalTeamEtfStatus").textContent = "金额核验 ${directHoldings.checkedAt}";
-    const flowChart = echarts.init(document.getElementById("nationalTeamEtfFlowChart"), null, { renderer: "canvas" });
+    const initPannableChart = ${initPannableChart.toString()};
+    const flowChart = initPannableChart(document.getElementById("nationalTeamEtfFlowChart"));
     const groups = [...new Set(flowData.etfs.map(row => row.group))];
     const selectedGroups = new Set(groups);
     let flowRange = "10y";
@@ -208,7 +210,7 @@ const script = `
         yAxis: [{ ...centerZeroAxis(valueAxis(0, cumulativeName + " / 亿元", cumulative)), show: visibleIndicators.flow }, valueAxis(1, "当日净申购 / 亿元", totals),
           { ...centerZeroAxis(valueAxis(0, "总资产净值 / 亿元", stocks)), show: visibleIndicators.assets, position: "right", nameTextStyle: { color: "#36c2ff", align: "right" }, axisLabel: { color: "#36c2ff", formatter: value => axisFmt(value, 0) }, splitLine: { show: false } }],
         dataZoom: [
-          { type: "slider", xAxisIndex: [0, 1], ...flowZoom, filterMode: "none", height: 22, bottom: 10,
+          { type: "slider", brushSelect: false, xAxisIndex: [0, 1], ...flowZoom, filterMode: "none", height: 22, bottom: 10,
             showDataShadow: false, borderColor: "#344760", fillerColor: "rgba(54,194,255,.12)", textStyle: { color: "#8fa5bf" } },
         ],
         series: funds.length ? [

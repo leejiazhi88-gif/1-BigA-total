@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { initPannableChart } = require("./chart_slider");
 
 const ROOT = path.resolve(__dirname, "..");
 const PUBLISH_OUTPUT = process.argv.includes("--online-only") ? path.join(ROOT, "index.html") : path.join(ROOT, "outputs", "a_share_20y_dashboard.html");
@@ -210,7 +211,8 @@ const DATA = ${dataJson};
 const COLORS = { sh: "#ff5d73", sz: "#36c2ff", volume: "#5cdbad", amount: "#f6c85f" };
 const fmt = (n, digits = 2) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 const axisFmt = (n, digits = 1) => Number(n).toLocaleString("zh-CN", { minimumFractionDigits: 0, maximumFractionDigits: digits });
-const chart = echarts.init(document.getElementById("chart"), null, { renderer: "canvas" });
+const initPannableChart = ${initPannableChart.toString()};
+const chart = initPannableChart(document.getElementById("chart"));
 const visibleMarkets = { sh: true, sz: true };
 let activeYears = 0;
 let zoomRange = null;
@@ -384,14 +386,6 @@ chart.setOption({
   series: visibleSeries()
 });
 renderLatestReadings();
-// With brushing off, ECharts makes the entire selected fill its pan target.
-const overviewRenderer = chart.getZr();
-overviewRenderer.on("mousemove", event => {
-  const target = event.target;
-  if (target?.draggable && target.cursor === "ew-resize" && typeof target.ondragstart === "function") {
-    overviewRenderer.setCursorStyle("grab");
-  }
-});
 chart.on("legendselectchanged", event => {
   document.getElementById("tradingLatestVolume").hidden = event.selected["交易量"] === false;
   document.getElementById("tradingLatestAmount").hidden = event.selected["交易额"] === false;

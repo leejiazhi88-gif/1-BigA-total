@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { initPannableChart } = require("./chart_slider");
 const { guideCss, explanationScript } = require("./sentiment_explanations");
 const { chartShell, latestScript } = require("./chart_latest_readings");
 
@@ -185,7 +186,8 @@ const script = `
     const lastHolding = northHoldings.series.filter(row => Number.isFinite(row.all.value)).at(-1);
     const baseStatus = "大宗交易自2002年 / 股东增减持自2000年 / 北向完整持仓至 " + (lastHolding?.date || "暂无");
     document.getElementById("largeMoneyDataStatus").textContent = baseStatus;
-    const chart = echarts.init(document.getElementById("largeMoneyChart"), null, { renderer: "canvas" });
+    const initPannableChart = ${initPannableChart.toString()};
+    const chart = initPannableChart(document.getElementById("largeMoneyChart"));
 
     function axisBounds(points) {
       const values = points.map(point => point[1]).filter(Number.isFinite);
@@ -351,7 +353,7 @@ const script = `
           splitLine: { lineStyle: { color: "#17283d" } }
         },
         dataZoom: [
-          { type: "slider", filterMode: "none", bottom: 12, height: 22, start: previousZoom?.start ?? 0, end: previousZoom?.end ?? 100,
+          { type: "slider", brushSelect: false, filterMode: "none", bottom: 12, height: 22, start: previousZoom?.start ?? 0, end: previousZoom?.end ?? 100,
             borderColor: "#263b58", backgroundColor: "#0d1929",
             fillerColor: "rgba(54,194,255,.17)", handleStyle: { color: "#36c2ff" },
             textStyle: { color: "#8fa5bf" } }

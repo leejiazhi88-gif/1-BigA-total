@@ -1,5 +1,6 @@
 const fs = require("fs");
 const path = require("path");
+const { initPannableChart } = require("./chart_slider");
 const { guideCss, explanationScript } = require("./sentiment_explanations");
 const { chartShell, latestScript } = require("./chart_latest_readings");
 
@@ -205,7 +206,8 @@ const script = `
         return { ...row, [field]: valid ? window.reduce((sum, item) => sum + item[field], 0) / smoothingWindow : null };
       });
     }
-    const chart = echarts.init(document.getElementById("retailSentimentChart"), null, { renderer: "canvas" });
+    const initPannableChart = ${initPannableChart.toString()};
+    const chart = initPannableChart(document.getElementById("retailSentimentChart"));
 
     function renderChart(preserveZoom = false) {
       const cfg = metrics[activeMetric];
@@ -278,7 +280,7 @@ const script = `
           splitLine: { lineStyle: { color: "#17283d" } }
         },
         dataZoom: [
-          { type: "slider", bottom: 12, height: 22, start: 0, end: 100,
+          { type: "slider", brushSelect: false, bottom: 12, height: 22, start: 0, end: 100,
             ...(previousZoom ? { start: previousZoom.start, end: previousZoom.end } : {}),
             borderColor: "#263b58", backgroundColor: "#0d1929",
             fillerColor: "rgba(246,200,95,.18)", handleStyle: { color: "#f6c85f" },
@@ -373,7 +375,7 @@ const script = `
           axisLabel: { color: "#7890aa", hideOverlap: true } },
         yAxis: { type: "value", min: 0, axisLabel: { color: "#7890aa", formatter: value => axisFmt(value, 0) + unit },
           splitLine: { lineStyle: { color: "#17283d" } } },
-        dataZoom: [{ type: "slider", bottom: 8, height: 18, borderColor: "#263b58",
+        dataZoom: [{ type: "slider", brushSelect: false, bottom: 8, height: 18, borderColor: "#263b58",
             backgroundColor: "#0d1929", fillerColor: "rgba(246,200,95,.18)",
             handleStyle: { color: "#f6c85f" }, textStyle: { color: "#8fa5bf" } }],
         series: [
@@ -388,8 +390,8 @@ const script = `
       };
     }
 
-    const accountsChart = echarts.init(document.getElementById("retailAccountsChart"), null, { renderer: "canvas" });
-    const fundsChart = echarts.init(document.getElementById("retailFundsChart"), null, { renderer: "canvas" });
+    const accountsChart = initPannableChart(document.getElementById("retailAccountsChart"));
+    const fundsChart = initPannableChart(document.getElementById("retailFundsChart"));
     function renderMonthlyCharts() {
       accountsChart.setOption(monthlyOption(monthlyData.accounts, "accountsWan", "万户", "#f6c85f"), true);
       fundsChart.setOption(monthlyOption(monthlyData.funds, "sharesYi", "亿份", "#7ddc82", true), true);
