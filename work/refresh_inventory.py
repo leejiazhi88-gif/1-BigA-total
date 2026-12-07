@@ -3,6 +3,7 @@ import json
 import math
 from datetime import date, datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 
 def _date(value):
@@ -67,6 +68,8 @@ def audit_inventory(root, end, job_results=None, state=None):
     failed refreshes and missing applicable audits/denominators block.
     """
     cutoff = _date(end)
+    # Source checks can happen after the market cutoff, e.g. on a holiday.
+    checked_through = datetime.now(ZoneInfo("Asia/Shanghai")).date()
     expected = applicable_periods(end)
     job_results, state = job_results or {}, state or {}
     rows, cache, errors = [], {}, {}
@@ -106,7 +109,7 @@ def audit_inventory(root, end, job_results=None, state=None):
             problems.append("refresh " + result["status"] + "; cached data is not a successful check")
         if checked:
             try:
-                if _date(checked) > cutoff:
+                if _date(checked) > checked_through:
                     problems.append("future checkedAt")
             except ValueError:
                 problems.append("invalid checkedAt")

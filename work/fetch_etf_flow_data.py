@@ -109,6 +109,21 @@ def cached_api(token, api, params, fields, filename, refresh=False, offline=Fals
     return rows
 
 
+def reconcile_size(token, row, offline=False):
+    code, date = row["ts_code"], row["trade_date"]
+    suffix = f"{code}-{date}"
+    shares = cached_api(token, "fund_share", {"ts_code": code, "trade_date": date},
+                        "ts_code,trade_date,fd_share", "verify-share-" + suffix,
+                        refresh=True, offline=offline)
+    nav = cached_api(token, "fund_nav", {"ts_code": code, "nav_date": date},
+                     "ts_code,nav_date,unit_nav", "verify-nav-" + suffix,
+                     refresh=True, offline=offline)
+    if (shares != [{"ts_code": code, "trade_date": date, "fd_share": row["total_share"]}]
+            or nav != [{"ts_code": code, "nav_date": date, "unit_nav": row["nav"]}]):
+        raise RuntimeError("ETF share/NAV/size disagreement: " + code + " " + date)
+    return {**row, "total_size": None, "size_issue": "size_disagrees_with_verified_share_and_nav"}
+
+
 def load_history(token, offline=False):
     pool, raw_by_code = [], {}
     calendar_rows = cached_api(token, "trade_cal", {
@@ -162,9 +177,9 @@ def load_history(token, offline=False):
                 shares, nav, size = row.get("total_share"), row.get("nav"), row.get("total_size")
                 if all(finite(x) and x > 0 for x in (shares, nav, size)) and abs(size / shares - nav) > 0.001:
                     if year > 2014:
-                        raise RuntimeError("ETF share/NAV/size disagreement: " + code + " " + date)
-                    row["size_issue"] = "historical_share_nav_size_disagreement"
-                    row["total_size"] = None
+                        row = reconcile_size(token, row, offline)
+                    else:
+                        row = {**row, "total_size": None, "size_issue": "historical_share_nav_size_disagreement"}
                 rows_by_date[date] = row
         if not rows_by_date:
             raise RuntimeError("No ETF history: " + code)

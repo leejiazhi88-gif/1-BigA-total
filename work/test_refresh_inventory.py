@@ -7,6 +7,7 @@ import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
 
 from refresh_inventory import applicable_periods, audit_inventory
 
@@ -88,6 +89,13 @@ class InventoryTests(unittest.TestCase):
         for status in ("ok", "reused_success", "cached_not_due"):
             self.audit(job_results={"market_overview": {"status": status}}, state={"market_overview": {"checkedAt": "2026-11-15"}})
             self.assertEqual(self.rows["overview.sh.close"]["checkedAt"], "2026-11-15")
+
+    def test_source_check_can_follow_market_cutoff_but_not_today(self):
+        today = datetime.now(ZoneInfo("Asia/Shanghai")).date()
+        self.end = min(self.end, (today - timedelta(days=1)).strftime("%Y%m%d"))
+        for checked, future in ((today, False), (today + timedelta(days=1), True)):
+            self.audit(job_results={"market_overview": {"status": "ok", "checkedAt": checked.isoformat()}})
+            self.assertEqual("future checkedAt" in self.rows["overview.sh.close"]["reason"], future)
 
     def test_deadlines_require_annual_and_q1_but_not_just_ended_quarter(self):
         self.assertEqual(applicable_periods("20260430"), ["20250930"])
