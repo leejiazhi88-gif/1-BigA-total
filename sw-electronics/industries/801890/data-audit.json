@@ -3412,11 +3412,11 @@
     "code": "801890.SI",
     "scope": "SW公布市值/PE与财报汇总分离",
     "project2AsOf": "20261110",
-    "financialAsOf": "20261127",
-    "financialHash": "5b73927ec08c9bea34adf5273eec8195b8c5a47301226153ed046cd9f27050b4",
+    "financialAsOf": "20261207",
+    "financialHash": "17038494ad1b6c993f6c76ca6e9dcb7660f6870475bdc687c314fe582fe9c1fa",
     "sectorFinancialHashes": {
       "801072.SI": "3a49668056361dc0f16f583e764c21005d55e0322af5ff8441f55d83053e0b27",
-      "801074.SI": "770fb1951f2daacf02db6997daeb39b3977f8ac0682ddf95af265527a478ddd0",
+      "801074.SI": "d9e1463288216bb6d6c9187735e4629d75c43088f91f395e370566f616744cff",
       "801078.SI": "b2f6f8454394cd1ce458c969182e1781eaa5ae223cdfdd6450a4852b6abb16bd",
       "801077.SI": "f3011063839f9de502daa22266c901b987972489b5a5f686ab6bc866b6fa257d",
       "801076.SI": "dddbc53c87e820e58f48b939d172d639217512e046a2d0e26e6922348174b831"
@@ -3425,13 +3425,13 @@
       "quarter": "2026Q3",
       "endDate": "20260930",
       "tradeDate": "20260930",
-      "companies": 618,
+      "companies": 617,
       "marketCap": 61238.8755,
       "marketCapObserved": 61238.8755,
       "pe": 41.09,
-      "revenue": 5854.6670743394,
-      "profit": 363.0456578368,
-      "reportedCount": 618,
+      "revenue": 5854.0648631214,
+      "profit": 363.6996496711,
+      "reportedCount": 617,
       "estimatedCount": 0,
       "missingCount": 0,
       "estimatedRevenue": 0,
@@ -3534,6 +3534,15 @@
         ]
       },
       {
+        "code": "801078.SI",
+        "name": "自动化设备",
+        "dailyCount": 5306,
+        "firstDate": "20050104",
+        "lastDate": "20261110",
+        "quarterQuotes": 87,
+        "missingQuarterQuotes": []
+      },
+      {
         "code": "801074.SI",
         "name": "专用设备",
         "dailyCount": 3466,
@@ -3572,15 +3581,6 @@
           "2012Q1",
           "2012Q2"
         ]
-      },
-      {
-        "code": "801078.SI",
-        "name": "自动化设备",
-        "dailyCount": 5306,
-        "firstDate": "20050104",
-        "lastDate": "20261110",
-        "quarterQuotes": 87,
-        "missingQuarterQuotes": []
       },
       {
         "code": "801077.SI",

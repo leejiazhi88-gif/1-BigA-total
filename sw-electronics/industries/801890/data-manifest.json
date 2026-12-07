@@ -1,6 +1,6 @@
 {
   "meta": {
-    "asOf": "2026-11-27",
+    "asOf": "2026-12-07",
     "industry": "机械设备",
     "indexCode": "801890.SI",
     "classification": "申万2021版一级",
@@ -8,6 +8,10 @@
     "universeCount": 621,
     "rawMembershipCount": 636,
     "excludedInactive": [
+      {
+        "code": "688121.SH",
+        "name": "*ST卓然"
+      },
       {
         "code": "600806.SH",
         "name": "退市昆机(退市)"
@@ -63,10 +67,6 @@
       {
         "code": "301661.SZ",
         "name": "猎奇智能"
-      },
-      {
-        "code": "688845.SH",
-        "name": "傲拓科技"
       }
     ],
     "latestQuarter": "2026Q3",
@@ -107,14 +107,14 @@
     "companyMarketCapMethod": "daily_basic.total_mv÷10000，全部普通股按A股价格估值，与项目2公司明细同字段；不等于申万行业市值分拆",
     "financialVersusValuation": "财务柱汇总全公司合并报表及标注估算，含亏损、不按自由流通比例缩放；申万PE采用独立指数口径，方法核对见PE_METHOD_REVIEW.md，不以公布市值÷PE反推实际利润",
     "project2URL": "https://leejiazhi88-gif.github.io/2-BigAtotal2/",
-    "financialAsOf": "20261127",
-    "universeAsOf": "20261127",
-    "companyQuoteAsOf": "20261127",
-    "latestQuoteDate": "20261127",
+    "financialAsOf": "20261207",
+    "universeAsOf": "20261207",
+    "companyQuoteAsOf": "20261204",
+    "latestQuoteDate": "20261204",
     "latestQuoteMethod": "最右侧最新交易日观察点；市值/PE使用同日申万值，财务沿用最近财报季度；最近4季不重复计入该观察点"
   },
   "rawIncomeRows": 57271,
-  "financialCompanyQuarterRows": 22981,
+  "financialCompanyQuarterRows": 22960,
   "collectionFailures": [],
   "validation": {
     "uniqueQuarters": 87,
@@ -160,11 +160,11 @@
     "code": "801890.SI",
     "scope": "SW公布市值/PE与财报汇总分离",
     "project2AsOf": "20261110",
-    "financialAsOf": "20261127",
-    "financialHash": "5b73927ec08c9bea34adf5273eec8195b8c5a47301226153ed046cd9f27050b4",
+    "financialAsOf": "20261207",
+    "financialHash": "17038494ad1b6c993f6c76ca6e9dcb7660f6870475bdc687c314fe582fe9c1fa",
     "sectorFinancialHashes": {
       "801072.SI": "3a49668056361dc0f16f583e764c21005d55e0322af5ff8441f55d83053e0b27",
-      "801074.SI": "770fb1951f2daacf02db6997daeb39b3977f8ac0682ddf95af265527a478ddd0",
+      "801074.SI": "d9e1463288216bb6d6c9187735e4629d75c43088f91f395e370566f616744cff",
       "801078.SI": "b2f6f8454394cd1ce458c969182e1781eaa5ae223cdfdd6450a4852b6abb16bd",
       "801077.SI": "f3011063839f9de502daa22266c901b987972489b5a5f686ab6bc866b6fa257d",
       "801076.SI": "dddbc53c87e820e58f48b939d172d639217512e046a2d0e26e6922348174b831"
@@ -173,13 +173,13 @@
       "quarter": "2026Q3",
       "endDate": "20260930",
       "tradeDate": "20260930",
-      "companies": 618,
+      "companies": 617,
       "marketCap": 61238.8755,
       "marketCapObserved": 61238.8755,
       "pe": 41.09,
-      "revenue": 5854.6670743394,
-      "profit": 363.0456578368,
-      "reportedCount": 618,
+      "revenue": 5854.0648631214,
+      "profit": 363.6996496711,
+      "reportedCount": 617,
       "estimatedCount": 0,
       "missingCount": 0,
       "estimatedRevenue": 0,
@@ -282,6 +282,15 @@
         ]
       },
       {
+        "code": "801078.SI",
+        "name": "自动化设备",
+        "dailyCount": 5306,
+        "firstDate": "20050104",
+        "lastDate": "20261110",
+        "quarterQuotes": 87,
+        "missingQuarterQuotes": []
+      },
+      {
         "code": "801074.SI",
         "name": "专用设备",
         "dailyCount": 3466,
@@ -320,15 +329,6 @@
           "2012Q1",
           "2012Q2"
         ]
-      },
-      {
-        "code": "801078.SI",
-        "name": "自动化设备",
-        "dailyCount": 5306,
-        "firstDate": "20050104",
-        "lastDate": "20261110",
-        "quarterQuotes": 87,
-        "missingQuarterQuotes": []
       },
       {
         "code": "801077.SI",
@@ -422,84 +422,84 @@
   "validationScopeNote": "既有validation中的market字段仅核验公司报价；申万行情覆盖见valuationAlignment。",
   "latestQuote": {
     "sourceFile": "latest-quotes-source.json",
-    "date": "20261127",
-    "financialSnapshot": "2026-11-27",
+    "date": "20261204",
+    "financialSnapshot": "2026-12-07",
     "quarterlySeriesUnchanged": true,
     "indices": [
       {
-        "date": "20261127",
-        "valuationDate": "20261127",
+        "date": "20261204",
+        "valuationDate": "20261204",
         "valuationSource": "sw_daily",
         "valuationCode": "801890.SI",
-        "marketCap": 51584.8394,
-        "marketCapObserved": 51584.8394,
-        "pe": 33.61,
-        "peRaw": 33.61,
+        "marketCap": 52311.4662,
+        "marketCapObserved": 52311.4662,
+        "pe": 34.35,
+        "peRaw": 34.35,
         "peStatus": "valid",
         "peNote": "",
         "financialQuarter": "2026Q3"
       },
       {
-        "date": "20261127",
-        "valuationDate": "20261127",
+        "date": "20261204",
+        "valuationDate": "20261204",
         "valuationSource": "sw_daily",
         "valuationCode": "801072.SI",
-        "marketCap": 16186.811,
-        "marketCapObserved": 16186.811,
-        "pe": 49.13,
-        "peRaw": 49.13,
+        "marketCap": 16694.3302,
+        "marketCapObserved": 16694.3302,
+        "pe": 50.65,
+        "peRaw": 50.65,
         "peStatus": "valid",
         "peNote": "",
         "financialQuarter": "2026Q3"
       },
       {
-        "date": "20261127",
-        "valuationDate": "20261127",
+        "date": "20261204",
+        "valuationDate": "20261204",
         "valuationSource": "sw_daily",
         "valuationCode": "801078.SI",
-        "marketCap": 13156.7978,
-        "marketCapObserved": 13156.7978,
-        "pe": 49.43,
-        "peRaw": 49.43,
+        "marketCap": 13206.2011,
+        "marketCapObserved": 13206.2011,
+        "pe": 51.04,
+        "peRaw": 51.04,
         "peStatus": "valid",
         "peNote": "",
         "financialQuarter": "2026Q3"
       },
       {
-        "date": "20261127",
-        "valuationDate": "20261127",
+        "date": "20261204",
+        "valuationDate": "20261204",
         "valuationSource": "sw_daily",
         "valuationCode": "801074.SI",
-        "marketCap": 12295.4574,
-        "marketCapObserved": 12295.4574,
-        "pe": 31.4,
-        "peRaw": 31.4,
+        "marketCap": 12437.8389,
+        "marketCapObserved": 12437.8389,
+        "pe": 31.96,
+        "peRaw": 31.96,
         "peStatus": "valid",
         "peNote": "",
         "financialQuarter": "2026Q3"
       },
       {
-        "date": "20261127",
-        "valuationDate": "20261127",
+        "date": "20261204",
+        "valuationDate": "20261204",
         "valuationSource": "sw_daily",
         "valuationCode": "801077.SI",
-        "marketCap": 6243.696,
-        "marketCapObserved": 6243.696,
-        "pe": 17.86,
-        "peRaw": 17.86,
+        "marketCap": 6245.8246,
+        "marketCapObserved": 6245.8246,
+        "pe": 17.75,
+        "peRaw": 17.75,
         "peStatus": "valid",
         "peNote": "",
         "financialQuarter": "2026Q3"
       },
       {
-        "date": "20261127",
-        "valuationDate": "20261127",
+        "date": "20261204",
+        "valuationDate": "20261204",
         "valuationSource": "sw_daily",
         "valuationCode": "801076.SI",
-        "marketCap": 3702.0771,
-        "marketCapObserved": 3702.0771,
-        "pe": 19.07,
-        "peRaw": 19.07,
+        "marketCap": 3727.2714,
+        "marketCapObserved": 3727.2714,
+        "pe": 19.26,
+        "peRaw": 19.26,
         "peStatus": "valid",
         "peNote": "",
         "financialQuarter": "2026Q3"
@@ -508,9 +508,9 @@
   },
   "currentRefresh": {
     "sourceFile": "../../refresh-source.json.gz",
-    "financialAsOf": "20261127",
-    "universeAsOf": "20261127",
-    "companyQuoteAsOf": "20261127",
+    "financialAsOf": "20261207",
+    "universeAsOf": "20261207",
+    "companyQuoteAsOf": "20261204",
     "estimatedCount": 0,
     "missingCount": 0,
     "auditFile": "freshness-audit.json (project root)",
