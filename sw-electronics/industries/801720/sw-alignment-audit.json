@@ -3,14 +3,14 @@
   "code": "801720.SI",
   "scope": "SW公布市值/PE与财报汇总分离",
   "project2AsOf": "20261110",
-  "financialAsOf": "20261207",
-  "financialHash": "120c17e5ba4733058a5088f95d6f7ab118802688198e20c9d5398e0b1e59cd9a",
+  "financialAsOf": "20261211",
+  "financialHash": "3bdabcdcbb3d5f7c367f8a8e5d035f4219b01854dd236bc8afb696a7525cd3b2",
   "sectorFinancialHashes": {
     "801723.SI": "348ccf222970336492e28df5a24d0e76c36759a2b196768e2e66036f3617d60a",
     "801724.SI": "d9c8fee1de818be4ae7c3cbda0d9048456c15c2ebdaa6ffd159983bf02cd8d45",
     "801721.SI": "3ee98a98ae76fd1de7f94f97040055324bd4ce3dbbf1b2a7713d76885489c973",
     "801726.SI": "acf71754f43a89a9a81fb60388506768f235a89ac514a02b425da468db36dd7f",
-    "801722.SI": "35b2de9546b7e4c41ee14845474fe65414ede730c20e048c8f172b93f08e6c2c"
+    "801722.SI": "f2b4fff32c95bc73657039e13c88dfee6ceb50b57cebba29e585a202da0a57a8"
   },
   "latest": {
     "quarter": "2026Q3",
@@ -21,7 +21,7 @@
     "marketCapObserved": 15870.7864,
     "pe": 14.55,
     "revenue": 16771.4015540871,
-    "profit": 188.582843933,
+    "profit": 188.5743322784,
     "reportedCount": 155,
     "estimatedCount": 0,
     "missingCount": 0,
