@@ -55,6 +55,20 @@ class EtfTest(unittest.TestCase):
         timer.start()
         self.addCleanup(timer.stop)
 
+    def test_source_lof_codes_are_excluded_from_the_equity_etf_pool(self):
+        codes = ("501001.SH", "502010.SH", "160119.SZ", "510300.SH", "159919.SZ")
+        rows = [{"ts_code": code, "list_date": "20200101"} for code in codes]
+        basic = {code: {"fund_type": "股票型"} for code in codes}
+        with tempfile.TemporaryDirectory() as directory:
+            existing = Path(directory) / "etfs.json"
+            existing.write_text("{}")
+            with patch.object(metrics, "ETF", existing), patch.object(metrics, "full_refresh", return_value=False), \
+                    patch.object(metrics, "request", side_effect=[rows, []]), \
+                    patch.object(metrics, "update_etfs_by_day") as update:
+                metrics.fetch_etfs("test", basic)
+        self.assertEqual(set(update.call_args.args[1]), {"510300.SH", "159919.SZ"})
+        self.assertEqual(set(update.call_args.args[-1]), set(codes[:3]))
+
     def test_parallel_days_keep_weekend_observations_and_failure_keeps_file(self):
         funds = {"510300.SH": dict(ts_code="510300.SH", list_date="20200101")}
         previous = {"meta": {"end": "20261102"}, "series": []}

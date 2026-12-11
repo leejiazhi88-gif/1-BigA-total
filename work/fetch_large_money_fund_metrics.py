@@ -237,6 +237,7 @@ def fetch_etfs(token, basic):
     funds = {}
     excluded = []
     excluded_codes = []
+    excluded_non_etfs = []
     for status in ("L", "D"):
         for row in request(token, "etf_basic", {"list_status": status}, "ts_code,csname,list_date,list_status,etf_type"):
             code = row["ts_code"]
@@ -245,6 +246,13 @@ def fetch_etfs(token, basic):
                 continue
             ref = basic.get(code, {})
             if ref.get("fund_type") != "股票型":
+                continue
+            # etf_basic can include the exchange-listed LOF/infrastructure
+            # code families as well as ETFs.
+            is_shanghai_lof = code.endswith(".SH") and code.startswith(("501", "502"))
+            is_shenzhen_lof = code.endswith(".SZ") and code.startswith("16")
+            if is_shanghai_lof or is_shenzhen_lof:
+                excluded_non_etfs.append(code)
                 continue
             fund = {**row, "delist_date": ref.get("delist_date")}
             if not fund.get("list_date") or status == "D" and not fund["delist_date"]:
@@ -255,7 +263,7 @@ def fetch_etfs(token, basic):
         raise RuntimeError("No listed equity ETFs identified")
     if ETF.exists() and not full_refresh():
         previous = json.loads(ETF.read_text())
-        update_etfs_by_day(token, funds, previous, excluded, excluded_codes)
+        update_etfs_by_day(token, funds, previous, excluded, excluded_codes, excluded_non_etfs)
         return
     def history(fund):
         rows = request(token, "fund_share", {"ts_code": fund["ts_code"], "start_date": "20050101", "end_date": END_DATE},
@@ -292,12 +300,13 @@ def fetch_etfs(token, basic):
         "unit": "100 million shares", "coverageThreshold": 90, "maxAgeDays": 15,
         "excludedMissingListingDates": excluded, "fundCount": len(funds),
         "excludedNonExchangeCodes": excluded_codes,
+        "excludedNonEtfCodes": sorted(set(excluded_non_etfs)),
         "limitation": "Unadjusted share stock, not net subscriptions or money flow; affected by splits and sample changes"},
         "funds": list(funds.values()), "series": series}, ensure_ascii=False, separators=(",", ":")))
     print("ETF complete", len(series), "weeks", flush=True)
 
 
-def update_etfs_by_day(token, funds, previous, excluded, excluded_codes):
+def update_etfs_by_day(token, funds, previous, excluded, excluded_codes, excluded_non_etfs=()):
     anchor = min(previous["meta"]["end"], END_DATE)
     start = datetime.strptime(anchor, "%Y%m%d") - timedelta(days=28)
     start -= timedelta(days=start.weekday())
@@ -385,6 +394,7 @@ def update_etfs_by_day(token, funds, previous, excluded, excluded_codes):
     previous["funds"] = list(funds.values())
     previous["meta"].update(checkedAt=TODAY, end=END_DATE, excludedMissingListingDates=excluded,
         excludedNonExchangeCodes=excluded_codes, fundCount=len(funds),
+        excludedNonEtfCodes=sorted(set(excluded_non_etfs)),
         refreshMethod="Bulk daily fund_share; 28-day overlap plus 15-day observation window")
     write_json(ETF, previous)
     print("ETF incremental complete", len(fresh), "weeks;", len(observation_days),
